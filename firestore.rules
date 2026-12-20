@@ -1,0 +1,119 @@
+rules_version = '2';
+
+// ============================================================
+//  MI MALETA – Escuela de Guerreros 2027
+//  Reglas de seguridad de Firestore
+//
+//  · Cada participante entra con una sesión ANÓNIMA de Firebase
+//    (identificador privado y persistente de su dispositivo).
+//  · Un participante solo puede leer y modificar SU maleta
+//    (campo ownerUid == su uid).
+//  · Para usar otro dispositivo necesita su código privado
+//    EDG-XXXX-XXXX.
+//  · Los directores entran con correo y contraseña y deben
+//    tener un documento en /admins/{uid} (se crea a mano en la
+//    consola). Solo ellos pueden ver todos los registros.
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return signedIn()
+        && request.auth.token.firebase.sign_in_provider != 'anonymous'
+        && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+
+    function validCode(code) {
+      return code is string && code.matches('^EDG-[2-9A-HJKMNP-Z]{4}-[2-9A-HJKMNP-Z]{4}$');
+    }
+
+    function validProgress(d) {
+      return d.completedItems is list
+        && d.completedItems.size() <= 60
+        && d.completedCount is int && d.completedCount >= 0 && d.completedCount <= 60
+        && d.totalItems is int && d.totalItems >= 0 && d.totalItems <= 60
+        && d.progress is int && d.progress >= 0 && d.progress <= 100;
+    }
+
+    // ---------------- Participantes ----------------
+    match /participants/{participantId} {
+
+      // Leer: el dueño de la maleta o un director.
+      allow get, list: if isAdmin()
+        || (signedIn() && resource.data.ownerUid == request.auth.uid);
+
+      // Crear: solo su propia maleta, vacía y con datos válidos.
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly([
+             'participantId', 'fullName', 'normalizedName', 'accessCode', 'ownerUid',
+             'completedItems', 'completedCount', 'totalItems', 'progress',
+             'createdAt', 'updatedAt'])
+        && request.resource.data.participantId == participantId
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.fullName is string
+        && request.resource.data.fullName.size() >= 5
+        && request.resource.data.fullName.size() <= 60
+        && request.resource.data.normalizedName is string
+        && validCode(request.resource.data.accessCode)
+        && request.resource.data.completedItems.size() == 0
+        && request.resource.data.progress == 0
+        && validProgress(request.resource.data)
+        && request.resource.data.createdAt == request.time
+        && request.resource.data.updatedAt == request.time;
+
+      // Actualizar progreso: solo el dueño y solo los campos de progreso.
+      allow update: if (
+          signedIn()
+          && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['completedItems', 'completedCount', 'totalItems', 'progress', 'updatedAt'])
+          && validProgress(request.resource.data)
+          && request.resource.data.updatedAt == request.time
+        ) || (
+          // Recuperar en otro dispositivo: hay que presentar el código correcto.
+          signedIn()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['ownerUid', 'claimCode', 'updatedAt'])
+          && request.resource.data.ownerUid == request.auth.uid
+          && request.resource.data.claimCode == resource.data.accessCode
+          && request.resource.data.updatedAt == request.time
+        );
+
+      // Borrar: solo directores (desde la consola o una futura opción del panel).
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Códigos de acceso ----------------
+    // Documento /accessCodes/EDG-XXXX-XXXX -> { participantId }
+    match /accessCodes/{code} {
+      // Solo se puede consultar conociendo el código exacto (no se pueden listar).
+      allow get: if signedIn();
+      allow list: if isAdmin();
+      allow create: if signedIn()
+        && validCode(code)
+        && request.resource.data.keys().hasOnly(['participantId', 'createdAt'])
+        && request.resource.data.createdAt == request.time
+        && getAfter(/databases/$(database)/documents/participants/$(request.resource.data.participantId)).data.ownerUid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/participants/$(request.resource.data.participantId)).data.accessCode == code;
+      allow update: if false;
+      allow delete: if isAdmin();
+    }
+
+    // ---------------- Directores ----------------
+    // Se crean manualmente en la consola de Firebase.
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+      allow list, write: if false;
+    }
+
+    // Todo lo demás está cerrado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
