@@ -291,7 +291,7 @@ export default function ChecklistPage() {
       </Modal>
 
       <Modal open={infoOpen} onClose={() => setInfoOpen(false)} title="Infografía oficial" className="sm:max-w-lg">
-        <img src="/infografia-mi-maleta.jpg" alt="Infografía: Cosas que debo llevar en mi maleta para Escuela de Guerreros 2027" className="w-full rounded-2xl" />
+        <img src={`${import.meta.env.BASE_URL}infografia-mi-maleta.jpg`} alt="Infografía: Cosas que debo llevar en mi maleta para Escuela de Guerreros 2027" className="w-full rounded-2xl" />
       </Modal>
     </div>
   )

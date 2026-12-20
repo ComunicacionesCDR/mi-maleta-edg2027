@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
+    "build:preview": "tsc -b && VITE_DEMO_MODE=true VITE_ROUTER=hash vite build --base ./ --outDir dist-preview",
     "deploy": "npm run build && firebase deploy",
     "deploy:rules": "firebase deploy --only firestore:rules"
   },

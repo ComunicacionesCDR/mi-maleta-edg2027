@@ -9,7 +9,7 @@ const USE_OFFICIAL_LOGO = false
 
 export function Emblem({ className }: { className?: string }) {
   if (USE_OFFICIAL_LOGO) {
-    return <img src="/logo-edg.png" alt="Escuela de Guerreros 2027" className={cn('object-contain', className)} />
+    return <img src={`${import.meta.env.BASE_URL}logo-edg.png`} alt="Escuela de Guerreros 2027" className={cn('object-contain', className)} />
   }
   return (
     <svg viewBox="0 0 120 132" className={className} role="img" aria-label="Emblema Escuela de Guerreros 2027">

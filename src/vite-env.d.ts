@@ -7,6 +7,7 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_MESSAGING_SENDER_ID?: string
   readonly VITE_FIREBASE_APP_ID?: string
   readonly VITE_DEMO_MODE?: string
+  readonly VITE_ROUTER?: string
 }
 interface ImportMeta {
   readonly env: ImportMetaEnv

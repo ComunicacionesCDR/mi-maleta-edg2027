@@ -6,3 +6,4 @@ dist
 .firebaserc
 *.log
 .DS_Store
+dist-preview

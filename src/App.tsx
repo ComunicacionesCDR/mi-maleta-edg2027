@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, HashRouter, Route, Routes } from 'react-router-dom'
 import { ToastProvider } from './context/ToastContext'
 import { ParticipantProvider } from './context/ParticipantContext'
 import { FullScreenLoader } from './components/ui/Loader'
@@ -10,9 +10,12 @@ import NotFoundPage from './pages/NotFoundPage'
 // El panel se carga aparte: los participantes nunca descargan su código.
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'))
 
+// VITE_ROUTER=hash se usa para la vista previa (hosting sin reescritura de rutas).
+const Router = import.meta.env.VITE_ROUTER === 'hash' ? HashRouter : BrowserRouter
+
 export default function App() {
   return (
-    <BrowserRouter>
+    <Router>
       <ToastProvider>
         <Routes>
           <Route
@@ -37,6 +40,6 @@ export default function App() {
           />
         </Routes>
       </ToastProvider>
-    </BrowserRouter>
+    </Router>
   )
 }

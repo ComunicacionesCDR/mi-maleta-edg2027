@@ -24,25 +24,51 @@ interface DemoDb {
   codes: Record<string, string>
 }
 
+// Almacenamiento seguro: si el navegador bloquea localStorage, se usa memoria.
+const memory = new Map<string, string>()
+const store = {
+  getItem(k: string) {
+    try {
+      return localStorage.getItem(k)
+    } catch {
+      return memory.get(k) ?? null
+    }
+  },
+  setItem(k: string, v: string) {
+    try {
+      localStorage.setItem(k, v)
+    } catch {
+      memory.set(k, v)
+    }
+  },
+  removeItem(k: string) {
+    try {
+      localStorage.removeItem(k)
+    } catch {
+      memory.delete(k)
+    }
+  },
+}
+
 const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms))
 const listeners = new Set<() => void>()
 
 function load(): DemoDb {
   try {
-    return JSON.parse(localStorage.getItem(DB_KEY) ?? '') as DemoDb
+    return JSON.parse(store.getItem(DB_KEY) ?? '') as DemoDb
   } catch {
     return { participants: {}, codes: {} }
   }
 }
 function save(db: DemoDb) {
-  localStorage.setItem(DB_KEY, JSON.stringify(db))
+  store.setItem(DB_KEY, JSON.stringify(db))
   listeners.forEach((l) => l())
 }
 function deviceId() {
-  let id = localStorage.getItem(DEVICE_KEY)
+  let id = store.getItem(DEVICE_KEY)
   if (!id) {
     id = generateParticipantId()
-    localStorage.setItem(DEVICE_KEY, id)
+    store.setItem(DEVICE_KEY, id)
   }
   return id
 }
@@ -78,7 +104,7 @@ export const demoParticipantApi: ParticipantApi = {
     return revive(p)
   },
   async startFresh() {
-    localStorage.removeItem(DEVICE_KEY)
+    store.removeItem(DEVICE_KEY)
   },
   async recover(raw) {
     await wait()
@@ -87,7 +113,7 @@ export const demoParticipantApi: ParticipantApi = {
     const db = load()
     const pid = db.codes[code]
     if (!pid) throw new AppError('No encontramos ninguna maleta con ese código.')
-    localStorage.removeItem(DEVICE_KEY)
+    store.removeItem(DEVICE_KEY)
     db.participants[pid].ownerUid = deviceId()
     save(db)
     return revive(db.participants[pid])
@@ -104,7 +130,7 @@ export const demoParticipantApi: ParticipantApi = {
 
 const adminListeners = new Set<(a: AdminUser | null) => void>()
 const currentAdmin = (): AdminUser | null =>
-  localStorage.getItem(ADMIN_KEY) ? { uid: 'demo', email: localStorage.getItem(ADMIN_KEY)! } : null
+  store.getItem(ADMIN_KEY) ? { uid: 'demo', email: store.getItem(ADMIN_KEY)! } : null
 
 export const demoAdminApi: AdminApi = {
   onAdminChange(cb) {
@@ -114,13 +140,13 @@ export const demoAdminApi: AdminApi = {
   },
   async login(email) {
     await wait()
-    localStorage.setItem(ADMIN_KEY, email || 'demo@edg2027.hn')
+    store.setItem(ADMIN_KEY, email || 'demo@edg2027.hn')
     const a = currentAdmin()!
     adminListeners.forEach((l) => l(a))
     return a
   },
   async logout() {
-    localStorage.removeItem(ADMIN_KEY)
+    store.removeItem(ADMIN_KEY)
     adminListeners.forEach((l) => l(null))
   },
   async resetPassword() {
