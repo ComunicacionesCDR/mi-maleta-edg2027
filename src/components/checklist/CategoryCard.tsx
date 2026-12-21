@@ -4,6 +4,7 @@ import type { Category } from '../../types'
 import { cn } from '../../lib/utils'
 import { CategoryIcon } from './CategoryIcon'
 import { ShirtSchedule } from './ShirtSchedule'
+import { ShirtShopPromo } from './ShirtShopPromo'
 import { ChecklistItemRow } from './ChecklistItemRow'
 
 export type ItemFilter = 'todos' | 'pendientes' | 'listos'
@@ -102,6 +103,7 @@ export function CategoryCard({ category, completed, filter, onToggle, index }: P
             </div>
           )}
           {category.schedule && filter === 'todos' && <ShirtSchedule schedule={category.schedule} completed={completed} />}
+          {category.id === 'parabolica' && <ShirtShopPromo />}
         </div>
       )}
     </section>

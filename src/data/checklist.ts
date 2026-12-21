@@ -148,4 +148,6 @@ export const EVENT = {
    * Formato 24 h: 18:00 = 6:00 p. m.
    */
   startsAt: '2027-01-04T18:00:00-06:00',
+  /** Tienda en línea de camisas (el QR de public/qr-tienda.png lleva al mismo enlace) */
+  shopUrl: 'https://castillodelreyhonduras2.odoo.com/shop',
 }
