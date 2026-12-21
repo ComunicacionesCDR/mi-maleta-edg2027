@@ -20,6 +20,7 @@ import { PendingSheet } from '../components/checklist/PendingSheet'
 import { AccessCodeCard } from '../components/checklist/AccessCodeCard'
 import { CategoryIcon } from '../components/checklist/CategoryIcon'
 import { Countdown } from '../components/ui/Countdown'
+import { WarriorBackground } from '../components/ui/WarriorBackground'
 
 const OPTIONAL_ITEMS = ALL_ITEMS.filter((i) => i.optional)
 
@@ -112,7 +113,8 @@ export default function ChecklistPage() {
   ]
 
   return (
-    <div className="min-h-dvh bg-tactical pb-16">
+    <div className="isolate min-h-dvh bg-tactical pb-16">
+      <WarriorBackground />
       <DemoBanner />
 
       {/* ---------- Encabezado ---------- */}

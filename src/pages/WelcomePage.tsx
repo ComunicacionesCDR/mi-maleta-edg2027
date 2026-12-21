@@ -12,6 +12,7 @@ import { ProgressBar } from '../components/ui/ProgressBar'
 import { DemoBanner } from '../components/ui/DemoBanner'
 import { CategoryIcon } from '../components/checklist/CategoryIcon'
 import { Countdown } from '../components/ui/Countdown'
+import { WarriorBackground } from '../components/ui/WarriorBackground'
 
 export default function WelcomePage() {
   const navigate = useNavigate()
@@ -87,7 +88,8 @@ export default function WelcomePage() {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col bg-tactical">
+    <div className="isolate flex min-h-dvh flex-col bg-tactical">
+      <WarriorBackground />
       <DemoBanner />
       <main className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-8 px-5 pb-10 pt-8 sm:px-8 lg:grid-cols-[1.1fr_1fr] lg:gap-14 lg:py-14">
         {/* ---------- Héroe ---------- */}
