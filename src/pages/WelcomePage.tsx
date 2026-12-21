@@ -11,6 +11,7 @@ import { Modal } from '../components/ui/Modal'
 import { ProgressBar } from '../components/ui/ProgressBar'
 import { DemoBanner } from '../components/ui/DemoBanner'
 import { CategoryIcon } from '../components/checklist/CategoryIcon'
+import { Countdown } from '../components/ui/Countdown'
 
 export default function WelcomePage() {
   const navigate = useNavigate()
@@ -110,6 +111,8 @@ export default function WelcomePage() {
           <p className="mx-auto mt-2 max-w-md text-base text-navy/75 lg:mx-0">
             Prepara tu equipaje y asegúrate de no olvidar nada.
           </p>
+
+          <Countdown className="mx-auto mt-6 max-w-md lg:mx-0" />
 
           <ul className="mx-auto mt-6 hidden max-w-lg grid-cols-3 gap-2 lg:mx-0 lg:grid">
             {CATEGORIES.map((c) => (

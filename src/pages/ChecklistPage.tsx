@@ -19,6 +19,7 @@ import { CompletionCelebration } from '../components/checklist/CompletionCelebra
 import { PendingSheet } from '../components/checklist/PendingSheet'
 import { AccessCodeCard } from '../components/checklist/AccessCodeCard'
 import { CategoryIcon } from '../components/checklist/CategoryIcon'
+import { Countdown } from '../components/ui/Countdown'
 
 const OPTIONAL_ITEMS = ALL_ITEMS.filter((i) => i.optional)
 
@@ -171,7 +172,8 @@ export default function ChecklistPage() {
                   ? '¡Vas muy bien! Sigue marcando lo que ya tienes listo.'
                   : 'Marca cada artículo a medida que lo vayas guardando en tu maleta.'}
             </p>
-            <div className="mt-4">
+            <Countdown variant="card" className="mt-4" />
+            <div className="mt-3">
               <AccessCodeCard code={participant.accessCode} compact />
             </div>
           </div>

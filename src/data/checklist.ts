@@ -115,4 +115,9 @@ export const EVENT = {
   short: 'EDG 2027',
   org: 'Castillo del Rey Honduras',
   verse: 'Llamados por amor a los escogidos para Salvación eterna.',
+  /**
+   * Inicio del evento (hora de Honduras, UTC-06:00).
+   * Cambia la hora si el evento empieza más tarde, por ejemplo T08:00:00.
+   */
+  startsAt: '2027-01-04T00:00:00-06:00',
 }
