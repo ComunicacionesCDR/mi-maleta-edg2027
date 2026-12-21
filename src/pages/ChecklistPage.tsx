@@ -118,7 +118,7 @@ export default function ChecklistPage() {
       {/* ---------- Encabezado ---------- */}
       <header className="sticky top-0 z-40 bg-navy/95 pt-[env(safe-area-inset-top)] text-white shadow-lg backdrop-blur">
         <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-4">
-          <Emblem className="size-10" />
+          <Emblem className="size-12" />
           <div className="min-w-0 flex-1 leading-tight">
             <p className="font-wide text-base text-orange">Mi maleta</p>
             <p className="truncate text-[10px] font-bold uppercase tracking-[0.18em] text-white/60">{EVENT.name}</p>

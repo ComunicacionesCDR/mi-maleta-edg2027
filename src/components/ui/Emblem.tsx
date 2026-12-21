@@ -1,15 +1,20 @@
 import { cn } from '../../lib/utils'
 
 /**
- * Emblema de MI MALETA (escudo + maleta).
- * Si tienes el logo oficial de Escuela de Guerreros 2027, guárdalo como
- * public/logo-edg.png y cambia USE_OFFICIAL_LOGO a true.
+ * Logo de Escuela de Guerreros 2027 (guerrero) en public/logo-edg.webp.
+ * Si cambias USE_OFFICIAL_LOGO a false se usa el emblema de escudo + maleta.
  */
-const USE_OFFICIAL_LOGO = false
+const USE_OFFICIAL_LOGO = true
 
 export function Emblem({ className }: { className?: string }) {
   if (USE_OFFICIAL_LOGO) {
-    return <img src={`${import.meta.env.BASE_URL}logo-edg.png`} alt="Escuela de Guerreros 2027" className={cn('object-contain', className)} />
+    return (
+      <img
+        src={`${import.meta.env.BASE_URL}logo-edg.webp`}
+        alt="Escuela de Guerreros 2027"
+        className={cn('object-contain drop-shadow-[0_6px_12px_rgba(23,36,51,0.25)]', className)}
+      />
+    )
   }
   return (
     <svg viewBox="0 0 120 132" className={className} role="img" aria-label="Emblema Escuela de Guerreros 2027">

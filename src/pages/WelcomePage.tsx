@@ -93,7 +93,7 @@ export default function WelcomePage() {
         {/* ---------- Héroe ---------- */}
         <section className="animate-fade-up text-center lg:text-left">
           <div className="flex flex-col items-center gap-4 lg:flex-row lg:items-center">
-            <Emblem className="size-24 drop-shadow-xl sm:size-28" />
+            <Emblem className="size-40 sm:size-48 lg:size-52" />
             <div>
               <span className="inline-block rounded-xl bg-navy px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.18em] text-white sm:text-sm">
                 Cosas que debo llevar en

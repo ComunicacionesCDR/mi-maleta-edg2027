@@ -206,7 +206,7 @@ El porcentaje cuenta los **40 artículos necesarios**. La sección **Logística*
 ## 6. Personalizar
 
 - **Lista de artículos:** `src/data/checklist.ts`. Puedes cambiar textos, pero **no cambies los `id`** (si no, se pierde el progreso guardado de ese artículo).
-- **Logo oficial:** guarda el logo como `public/logo-edg.png` y en `src/components/ui/Emblem.tsx` cambia `USE_OFFICIAL_LOGO` a `true`.
+- **Logo:** el guerrero está en `public/logo-edg.webp`. Para cambiarlo, reemplaza ese archivo (PNG/WebP con fondo transparente).
 - **Colores y tipografías:** `src/index.css` (bloque `@theme`).
 - **Frase bíblica / organización:** constante `EVENT` en `src/data/checklist.ts`.
 
