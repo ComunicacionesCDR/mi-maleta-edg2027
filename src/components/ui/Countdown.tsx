@@ -39,7 +39,7 @@ function Unit({ value, label, light }: { value: number; label: string; light?: b
 /** Contador regresivo en vivo hasta el inicio de Escuela de Guerreros 2027. */
 export function Countdown({ variant = 'dark', className }: { variant?: 'dark' | 'card'; className?: string }) {
   const r = remaining(useNow())
-  const date = new Date(TARGET).toLocaleDateString('es-HN', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Tegucigalpa' })
+  const date = new Date(TARGET).toLocaleString('es-HN', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/Tegucigalpa' })
 
   if (r.done) {
     return (

@@ -117,7 +117,7 @@ export const EVENT = {
   verse: 'Llamados por amor a los escogidos para Salvación eterna.',
   /**
    * Inicio del evento (hora de Honduras, UTC-06:00).
-   * Cambia la hora si el evento empieza más tarde, por ejemplo T08:00:00.
+   * Formato 24 h: 18:00 = 6:00 p. m.
    */
-  startsAt: '2027-01-04T00:00:00-06:00',
+  startsAt: '2027-01-04T18:00:00-06:00',
 }
