@@ -29,6 +29,14 @@ export const ChecklistItemRow = memo(function ChecklistItemRow({ item, checked, 
         >
           {checked && <Check className="size-5 animate-pop text-white" strokeWidth={3.5} />}
         </span>
+        {item.image && (
+          <img
+            src={`${import.meta.env.BASE_URL}${item.image}`}
+            alt=""
+            loading="lazy"
+            className={cn('size-14 shrink-0 rounded-xl bg-white object-cover transition', checked && 'opacity-60')}
+          />
+        )}
         <span className="min-w-0 flex-1">
           <span
             className={cn(
@@ -45,7 +53,11 @@ export const ChecklistItemRow = memo(function ChecklistItemRow({ item, checked, 
                   {item.tag}
                 </span>
               )}
-              {item.note && <span className="text-[11px] font-semibold text-white/80">{item.note}</span>}
+              {item.note && (
+                <span className="text-[11px] font-semibold text-white/85">
+                  {item.image ? `Se usa: ${item.note}` : item.note}
+                </span>
+              )}
             </span>
           )}
         </span>

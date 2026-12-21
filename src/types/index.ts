@@ -1,4 +1,4 @@
-export type CategoryIcon = 'shirt' | 'shower' | 'papers' | 'alert' | 'drama' | 'workshop'
+export type CategoryIcon = 'shirt' | 'calendar' | 'shower' | 'papers' | 'alert' | 'drama' | 'workshop'
 export type CategoryTone = 'royal' | 'navy' | 'sky'
 
 export interface ChecklistItem {
@@ -6,6 +6,21 @@ export interface ChecklistItem {
   label: string
   tag?: 'OBLIGATORIO'
   note?: string
+  /** Foto opcional (ruta dentro de /public) */
+  image?: string
+}
+
+/** Un día del calendario de camisas */
+export interface ScheduleDay {
+  day: string
+  date: number
+  /** Artículo (camisa) que se usa ese día */
+  itemId?: string
+  /** Texto para días sin camisa (llegada / regreso) */
+  text?: string
+  /** Artículo extra de ese día (p. ej. ropa formal de graduación) */
+  extraItemId?: string
+  extraText?: string
 }
 
 export interface Category {
@@ -17,6 +32,7 @@ export interface Category {
   highlight?: boolean
   optional?: boolean
   items: ChecklistItem[]
+  schedule?: ScheduleDay[]
 }
 
 export interface Participant {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
-import { Cloud, CloudOff, Image, ListTodo, LoaderCircle, LogOut, MoreVertical, RefreshCw, RotateCcw, TriangleAlert } from 'lucide-react'
+import { CalendarDays, Cloud, CloudOff, Image, ListTodo, LoaderCircle, LogOut, MoreVertical, RefreshCw, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useParticipant } from '../context/ParticipantContext'
 import { useToast } from '../context/ToastContext'
 import { ALL_ITEMS, CATEGORIES, EVENT, REQUIRED_ITEMS } from '../data/checklist'
@@ -51,7 +51,7 @@ export default function ChecklistPage() {
   const [pendingOpen, setPendingOpen] = useState(false)
   const [resetOpen, setResetOpen] = useState(false)
   const [leaveOpen, setLeaveOpen] = useState(false)
-  const [infoOpen, setInfoOpen] = useState(false)
+  const [poster, setPoster] = useState<null | 'infografia' | 'parabolica'>(null)
   const [busy, setBusy] = useState(false)
   const [celebrate, setCelebrate] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(!!(location.state as { justCreated?: boolean } | null)?.justCreated)
@@ -134,7 +134,8 @@ export default function ChecklistPage() {
                 <div className="absolute right-0 top-12 w-64 animate-fade-up overflow-hidden rounded-2xl bg-white py-2 text-navy shadow-2xl">
                   {[
                     { icon: ListTodo, label: 'Ver pendientes', on: () => setPendingOpen(true) },
-                    { icon: Image, label: 'Ver infografía oficial', on: () => setInfoOpen(true) },
+                    { icon: Image, label: 'Ver infografía oficial', on: () => setPoster('infografia') },
+                    { icon: CalendarDays, label: 'Ver calendario Parabólica', on: () => setPoster('parabolica') },
                     { icon: RotateCcw, label: 'Reiniciar checklist', on: () => setResetOpen(true) },
                     { icon: LogOut, label: 'Cambiar de participante', on: () => setLeaveOpen(true) },
                   ].map((m) => (
@@ -292,8 +293,12 @@ export default function ChecklistPage() {
         </Button>
       </Modal>
 
-      <Modal open={infoOpen} onClose={() => setInfoOpen(false)} title="Infografía oficial" className="sm:max-w-lg">
-        <img src={`${import.meta.env.BASE_URL}infografia-mi-maleta.jpg`} alt="Infografía: Cosas que debo llevar en mi maleta para Escuela de Guerreros 2027" className="w-full rounded-2xl" />
+      <Modal open={!!poster} onClose={() => setPoster(null)} title={poster === 'parabolica' ? 'Calendario Parabólica' : 'Infografía oficial'} className="sm:max-w-lg">
+        {poster === 'parabolica' ? (
+          <img src={`${import.meta.env.BASE_URL}calendario-parabolica.jpg`} alt="Calendario de camisas Parabólica, Escuela de Guerreros 2027, del 4 al 13 de enero" className="w-full rounded-2xl" />
+        ) : (
+          <img src={`${import.meta.env.BASE_URL}infografia-mi-maleta.jpg`} alt="Infografía: Cosas que debo llevar en mi maleta para Escuela de Guerreros 2027" className="w-full rounded-2xl" />
+        )}
       </Modal>
     </div>
   )
