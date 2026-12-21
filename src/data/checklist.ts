@@ -33,12 +33,12 @@ export const CATEGORIES: Category[] = [
     tone: 'sky',
     subtitle: 'Marca cada camisa cuando la guardes. Abajo ves qué camisa se usa cada día.',
     items: [
-      { id: 'par-codigo-mm', label: 'Camisa "Código MM" (negra)', note: 'Martes 5 y lunes 11', image: 'camisas/codigo-mm.jpg' },
-      { id: 'par-con-pasion', label: 'Camisa "Con Pasión" (azul y naranja)', note: 'Miércoles 6', image: 'camisas/con-pasion.jpg' },
-      { id: 'par-amarilla', label: 'Camisa amarilla', note: 'Jueves 7', image: 'camisas/amarilla.jpg' },
-      { id: 'par-edg-2027', label: 'Camisa EDG 2027 (azul marino)', note: 'Viernes 8 y martes 12', image: 'camisas/edg-2027.jpg' },
-      { id: 'par-go-morada', label: 'Camisa "Jesús les dijo GO" (morada)', note: 'Sábado 9', image: 'camisas/jesus-go-morada.jpg' },
-      { id: 'par-go-verde', label: 'Camisa "Jesús les dijo GO · S.O.S." (verde)', note: 'Domingo 10', image: 'camisas/jesus-go-verde.jpg' },
+      { id: 'par-codigo-mm', label: 'Camisa "Código MM"', note: 'Martes 5 y lunes 11', image: 'camisas/codigo-mm.jpg' },
+      { id: 'par-con-pasion', label: 'Camisa "Con Pasión"', note: 'Miércoles 6', image: 'camisas/con-pasion.jpg' },
+      { id: 'par-amarilla', label: 'Camisa con logo circular', note: 'Jueves 7', image: 'camisas/amarilla.jpg' },
+      { id: 'par-edg-2027', label: 'Camisa EDG 2027', note: 'Viernes 8 y martes 12', image: 'camisas/edg-2027.jpg' },
+      { id: 'par-go-morada', label: 'Camisa "Jesús les dijo GO"', note: 'Sábado 9', image: 'camisas/jesus-go-morada.jpg' },
+      { id: 'par-go-verde', label: 'Camisa "Jesús les dijo GO · S.O.S."', note: 'Domingo 10', image: 'camisas/jesus-go-verde.jpg' },
     ],
     schedule: [
       { day: 'Lunes', date: 4, text: 'Llegada a campa' },
