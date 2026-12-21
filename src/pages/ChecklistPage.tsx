@@ -57,6 +57,13 @@ export default function ChecklistPage() {
   const [celebrate, setCelebrate] = useState(false)
   const [welcomeOpen, setWelcomeOpen] = useState<boolean>(!!(location.state as { justCreated?: boolean } | null)?.justCreated)
 
+  // El aviso de bienvenida se muestra una sola vez: se borra del historial para que no reaparezca al recargar.
+  useEffect(() => {
+    if ((location.state as { justCreated?: boolean } | null)?.justCreated) {
+      navigate(location.pathname, { replace: true, state: null })
+    }
+  }, [location.pathname, location.state, navigate])
+
   const stats = useMemo(() => {
     const done = REQUIRED_ITEMS.filter((i) => completed.has(i.id)).length
     const total = REQUIRED_ITEMS.length
