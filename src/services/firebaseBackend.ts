@@ -58,8 +58,14 @@ function toParticipant(data: DocumentData): Participant {
 function friendly(e: unknown): Error {
   const code = (e as { code?: string })?.code ?? ''
   if (e instanceof AppError) return e
+  // Deja el error técnico en la consola del navegador para poder diagnosticarlo.
+  console.error('[MI MALETA]', code || e, e)
+  if (code.includes('configuration-not-found'))
+    return new AppError('El inicio de sesión de Firebase no está configurado. Avisa a los directores.')
   if (code.includes('admin-restricted-operation') || code.includes('operation-not-allowed'))
     return new AppError('El acceso anónimo no está activado en Firebase. Avisa a los directores.')
+  if (code.includes('failed-precondition') || code.includes('not-found'))
+    return new AppError('La base de datos todavía no está lista. Avisa a los directores.')
   if (code.includes('network') || code.includes('unavailable'))
     return new AppError('Sin conexión a internet. Revisa tu señal e inténtalo de nuevo.')
   if (code.includes('permission-denied')) return new AppError('No tienes permiso para realizar esta acción.')
