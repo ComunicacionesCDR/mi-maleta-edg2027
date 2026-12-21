@@ -132,6 +132,14 @@ npm run deploy:rules
 ```
 
 ### 3.6 Crear las cuentas de directores
+
+**Opción recomendada – con Google (sin contraseñas nuevas):**
+1. En **Authentication → Método de acceso** debe estar habilitado **Google**.
+2. El director abre `/admin` y toca **Entrar con Google**.
+3. La primera vez la app le dice que todavía no tiene permisos y le muestra su **ID** (con botón para copiarlo).
+4. En **Firestore → Datos**, crea (o abre) la colección `admins` y agrega un documento cuyo **ID sea ese código**, con un campo `name` (string). Listo: al volver a tocar **Entrar con Google**, entra al panel.
+
+**Opción con correo y contraseña:**
 1. **Authentication → Usuarios → Agregar usuario** → correo y contraseña del director → Agregar.
 2. Copia el **UID** que aparece en la lista (columna "UID de usuario").
 3. **Firestore → Iniciar colección** → ID de colección: `admins`.

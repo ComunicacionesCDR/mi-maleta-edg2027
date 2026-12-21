@@ -145,6 +145,9 @@ export const demoAdminApi: AdminApi = {
     adminListeners.forEach((l) => l(a))
     return a
   },
+  async loginWithGoogle() {
+    return this.login('demo@gmail.com', '')
+  },
   async logout() {
     store.removeItem(ADMIN_KEY)
     adminListeners.forEach((l) => l(null))

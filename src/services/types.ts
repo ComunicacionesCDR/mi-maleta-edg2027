@@ -21,14 +21,18 @@ export interface AdminUser {
 export interface AdminApi {
   onAdminChange(cb: (admin: AdminUser | null) => void): () => void
   login(email: string, password: string): Promise<AdminUser>
+  loginWithGoogle(): Promise<AdminUser>
   logout(): Promise<void>
   resetPassword(email: string): Promise<void>
   subscribeParticipants(cb: (list: Participant[]) => void, onError: (e: Error) => void): () => void
 }
 
 export class AppError extends Error {
-  constructor(message: string) {
+  /** Dato extra para mostrar (p. ej. el UID de una cuenta sin permisos). */
+  detail?: string
+  constructor(message: string, detail?: string) {
     super(message)
     this.name = 'AppError'
+    this.detail = detail
   }
 }

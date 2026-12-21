@@ -1,5 +1,7 @@
 import {
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithPopup,
   sendPasswordResetEmail,
   signInAnonymously,
   signInWithEmailAndPassword,
@@ -222,6 +224,32 @@ export const firebaseAdminApi: AdminApi = {
       }
       return admin
     } catch (e) {
+      throw friendly(e)
+    }
+  },
+  async loginWithGoogle() {
+    const { auth } = requireFirebase()
+    try {
+      const provider = new GoogleAuthProvider()
+      provider.setCustomParameters({ prompt: 'select_account' })
+      const cred = await signInWithPopup(auth, provider)
+      const admin = await asAdmin(cred.user)
+      if (!admin) {
+        const uid = cred.user.uid
+        const email = cred.user.email ?? ''
+        await signOut(auth)
+        throw new AppError(
+          `La cuenta ${email} todavía no tiene permisos de director. Comparte este ID con quien administra Firebase para activarla:`,
+          uid,
+        )
+      }
+      return admin
+    } catch (e) {
+      const code = (e as { code?: string })?.code ?? ''
+      if (code.includes('popup-closed') || code.includes('cancelled-popup'))
+        throw new AppError('Se cerró la ventana de Google antes de terminar.')
+      if (code.includes('popup-blocked'))
+        throw new AppError('Tu navegador bloqueó la ventana de Google. Permite ventanas emergentes e inténtalo de nuevo.')
       throw friendly(e)
     }
   },
