@@ -123,6 +123,7 @@ export const CATEGORIES: Category[] = [
       { id: 'tal-lapices', label: 'Lápices de colores - tinta' },
       { id: 'tal-papel', label: 'Papel construcción y hojas blancas' },
       { id: 'tal-biblia', label: 'Biblia y libreta' },
+      { id: 'tal-bufanda', label: 'Bufanda' },
     ],
   },
 ]
