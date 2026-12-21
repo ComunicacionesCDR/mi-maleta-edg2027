@@ -124,6 +124,10 @@ export const CATEGORIES: Category[] = [
       { id: 'tal-papel', label: 'Papel construcción y hojas blancas' },
       { id: 'tal-biblia', label: 'Biblia y libreta' },
       { id: 'tal-bufanda', label: 'Bufanda' },
+      { id: 'tal-recipiente', label: 'Un recipiente transparente o plato plástico' },
+      { id: 'tal-marcadores-fina', label: 'Marcadores punta fina', note: 'Que no sean Sharpie: de los normales que usan los niños en la escuela' },
+      { id: 'tal-vasos', label: '2 vasos transparentes (pueden ser plásticos)' },
+      { id: 'tal-servilletas', label: 'Un paquetito de servilletas' },
     ],
   },
 ]
