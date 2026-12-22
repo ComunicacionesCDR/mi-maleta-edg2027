@@ -207,7 +207,7 @@ admins/{uid}                 → { name }
 ```
 
 ### Cálculo del progreso
-El porcentaje cuenta los **44 artículos necesarios**. La sección **Logística** es opcional (según la infografía), así que se puede marcar pero no impide llegar al 100 %. Si quieres que cuente, en `src/data/checklist.ts` quita `optional: true` de esa categoría.
+El porcentaje cuenta los **46 artículos necesarios**. La sección **Logística** es opcional (según la infografía), así que se puede marcar pero no impide llegar al 100 %. Si quieres que cuente, en `src/data/checklist.ts` quita `optional: true` de esa categoría.
 
 ---
 

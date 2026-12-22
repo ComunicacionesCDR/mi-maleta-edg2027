@@ -24,6 +24,7 @@ export const CATEGORIES: Category[] = [
       { id: 'ropa-gorra', label: 'Gorra' },
       { id: 'ropa-sueter', label: 'Suéter - gorro para frío' },
       { id: 'ropa-faldas', label: 'Mujeres deben llevar faldas (tiempo de misiones)' },
+      { id: 'ropa-moteada', label: 'Una prenda moteada' },
     ],
   },
   {
@@ -92,7 +93,8 @@ export const CATEGORIES: Category[] = [
       { id: 'no-bote-agua', label: 'Bote para agua' },
       { id: 'no-sleeping', label: 'Sleeping bag / bolsa de dormir', tag: 'OBLIGATORIO' },
       { id: 'no-ropa-cama', label: 'Ropa de cama', tag: 'OBLIGATORIO', note: 'Se hará supervisión' },
-      { id: 'no-mochila', label: 'Mochila y/o maletín (para tiempo de misiones)' },
+      { id: 'no-mochila', label: 'Mochila (para tiempo de misiones)' },
+      { id: 'no-maletin', label: 'Maletín' },
       { id: 'no-medicamento', label: 'Si usa algún medicamento prescrito, llevarlo' },
     ],
   },
