@@ -24,7 +24,7 @@ export const CATEGORIES: Category[] = [
       { id: 'ropa-gorra', label: 'Gorra' },
       { id: 'ropa-sueter', label: 'Suéter - gorro para frío' },
       { id: 'ropa-faldas', label: 'Mujeres deben llevar faldas (tiempo de misiones)' },
-      { id: 'ropa-moteada', label: 'Una prenda moteada' },
+      { id: 'ropa-moteada', label: 'Una prenda moteada', note: 'Pantalón, camisa, chumpa, etc.' },
     ],
   },
   {
