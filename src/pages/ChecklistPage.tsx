@@ -249,7 +249,7 @@ export default function ChecklistPage() {
         </div>
 
         {/* ---------- Categorías ---------- */}
-        <div className="mt-2 grid gap-5 lg:grid-flow-row-dense lg:grid-cols-2 lg:items-start">
+        <div className="mt-2 grid gap-5 lg:grid-flow-row-dense lg:grid-cols-2">
           {categories.map((c, i) => (
             <CategoryCard key={c.id} category={c} completed={completed} filter={filter} onToggle={toggleItem} index={i} role={role} roleChosen={roleChosen} onRoleChange={setRole} />
           ))}
