@@ -46,6 +46,8 @@ export function CategoryCard({ category, completed, filter, onToggle, index, rol
       style={{ animationDelay: `${index * 60}ms` }}
       className={cn(
         'relative animate-fade-up scroll-mt-28 overflow-hidden rounded-[1.75rem] text-white shadow-xl transition-shadow',
+        // La sección de camisas es más larga: ocupa todo el ancho para no dejar huecos al lado.
+        category.schedules && 'lg:col-span-2',
         TONES[category.tone],
         category.highlight && 'ring-4 ring-orange ring-offset-2 ring-offset-paper',
         isComplete && !category.highlight && 'ring-4 ring-orange/70 ring-offset-2 ring-offset-paper',
@@ -99,7 +101,7 @@ export function CategoryCard({ category, completed, filter, onToggle, index, rol
             </p>
           )}
           {visible.length > 0 ? (
-            <ul className="space-y-2">
+            <ul className={cn('space-y-2', category.schedules && 'lg:grid lg:grid-cols-2 lg:gap-2 lg:space-y-0')}>
               {visible.map((item) => (
                 <ChecklistItemRow key={item.id} item={item} checked={completed.has(item.id)} onToggle={onToggle} />
               ))}
