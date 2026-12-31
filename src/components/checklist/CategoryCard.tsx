@@ -45,7 +45,7 @@ export function CategoryCard({ category, completed, filter, onToggle, index, rol
       id={`cat-${category.id}`}
       style={{ animationDelay: `${index * 60}ms` }}
       className={cn(
-        'relative animate-fade-up scroll-mt-28 overflow-hidden rounded-[1.75rem] text-white shadow-xl transition-shadow',
+        'relative w-full animate-fade-up scroll-mt-28 overflow-hidden rounded-[1.75rem] text-white shadow-xl transition-shadow',
         // La sección de camisas es más larga: ocupa todo el ancho para no dejar huecos al lado.
         category.schedules && 'lg:col-span-2',
         // Si está abierta, se estira a la altura de la tarjeta vecina para que la fila quede pareja.

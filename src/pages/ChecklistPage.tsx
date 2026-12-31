@@ -249,11 +249,28 @@ export default function ChecklistPage() {
         </div>
 
         {/* ---------- Categorías ---------- */}
-        <div className="mt-2 grid gap-5 lg:grid-flow-row-dense lg:grid-cols-2">
-          {categories.map((c, i) => (
+        {(() => {
+          const card = (c: (typeof categories)[number], i: number) => (
             <CategoryCard key={c.id} category={c} completed={completed} filter={filter} onToggle={toggleItem} index={i} role={role} roleChosen={roleChosen} onRoleChange={setRole} />
-          ))}
-        </div>
+          )
+          // Después de las camisas: "Material para talleres" va sola a un lado y las demás apiladas al otro.
+          const STACK = ['papeles', 'no-olvidar', 'logistica']
+          const head = categories.filter((c) => !STACK.includes(c.id) && c.id !== 'talleres')
+          const stack = categories.filter((c) => STACK.includes(c.id))
+          const solo = categories.filter((c) => c.id === 'talleres')
+          const cut = head.length
+          return (
+            <>
+              <div className="mt-2 grid gap-5 lg:grid-flow-row-dense lg:grid-cols-2">
+                {head.map((c, i) => card(c, i))}
+              </div>
+              <div className="mt-5 grid gap-5 lg:grid-cols-2 lg:items-start">
+                <div className="flex flex-col gap-5">{stack.map((c, i) => card(c, cut + i))}</div>
+                <div className="flex flex-col gap-5 lg:sticky lg:top-24">{solo.map((c, i) => card(c, cut + stack.length + i))}</div>
+              </div>
+            </>
+          )
+        })()}
         {filter === 'listos' && stats.allDone === 0 && (
           <EmptyState
             icon={<ListTodo className="size-7" />}
