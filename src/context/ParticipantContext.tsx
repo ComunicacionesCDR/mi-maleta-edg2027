@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { participantApi } from '../services'
-import type { Participant, SaveStatus } from '../types'
+import type { Participant, Role, SaveStatus } from '../types'
+import { DEFAULT_ROLE } from '../data/checklist'
 import { computeProgress } from '../lib/utils'
 import { useToast } from './ToastContext'
 
@@ -10,6 +11,11 @@ interface ParticipantState {
   loadError: string | null
   completed: Set<string>
   saveStatus: SaveStatus
+  /** Rol actual (alumno por defecto mientras no elija). */
+  role: Role
+  /** true si el participante ya eligió su rol */
+  roleChosen: boolean
+  setRole: (role: Role) => Promise<void>
   toggleItem: (id: string) => void
   resetChecklist: () => Promise<void>
   createParticipant: (fullName: string) => Promise<Participant>
@@ -28,6 +34,8 @@ export function ParticipantProvider({ children }: { children: ReactNode }) {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [completed, setCompleted] = useState<Set<string>>(new Set())
   const [saveStatus, setSaveStatus] = useState<SaveStatus>('idle')
+  const [role, setRoleState] = useState<Role | null>(null)
+  const roleRef = useRef<Role | null>(null)
 
   const timer = useRef<number | undefined>(undefined)
   const latest = useRef<Set<string>>(new Set())
@@ -36,6 +44,8 @@ export function ParticipantProvider({ children }: { children: ReactNode }) {
   const adopt = useCallback((p: Participant | null) => {
     setParticipant(p)
     pidRef.current = p?.participantId ?? null
+    roleRef.current = p?.role ?? null
+    setRoleState(p?.role ?? null)
     const set = new Set(p?.completedItems ?? [])
     latest.current = set
     setCompleted(set)
@@ -63,10 +73,10 @@ export function ParticipantProvider({ children }: { children: ReactNode }) {
     const items = [...latest.current]
     setSaveStatus('saving')
     try {
-      const result = await participantApi.saveProgress(pid, items)
+      const result = await participantApi.saveProgress(pid, items, roleRef.current)
       // Solo actualiza si no hubo cambios mientras se guardaba.
       if ([...latest.current].join() === items.join()) {
-        const stats = computeProgress(items)
+        const stats = computeProgress(items, roleRef.current)
         setParticipant((p) => (p ? { ...p, ...stats, updatedAt: new Date() } : p))
         if (result === 'queued') {
           setSaveStatus('offline')
@@ -112,6 +122,27 @@ export function ParticipantProvider({ children }: { children: ReactNode }) {
     [flush],
   )
 
+  const setRole = useCallback(
+    async (next: Role) => {
+      const pid = pidRef.current
+      if (!pid || roleRef.current === next) return
+      const prev = roleRef.current
+      roleRef.current = next
+      setRoleState(next)
+      setParticipant((p) => (p ? { ...p, role: next, ...computeProgress([...latest.current], next) } : p))
+      try {
+        await participantApi.saveRole(pid, next)
+        toast.success(next === 'lider' ? 'Listo: verás las camisas de Líderes' : 'Listo: verás las camisas de Alumnos', 'role')
+        await flush()
+      } catch (e) {
+        roleRef.current = prev
+        setRoleState(prev)
+        toast.error((e as Error).message || 'No se pudo guardar tu rol.', 'role')
+      }
+    },
+    [flush, toast],
+  )
+
   const resetChecklist = useCallback(async () => {
     window.clearTimeout(timer.current)
     latest.current = new Set()
@@ -145,8 +176,8 @@ export function ParticipantProvider({ children }: { children: ReactNode }) {
   }, [adopt])
 
   const value = useMemo(
-    () => ({ participant, loading, loadError, completed, saveStatus, toggleItem, resetChecklist, createParticipant, recover, startFresh, reload }),
-    [participant, loading, loadError, completed, saveStatus, toggleItem, resetChecklist, createParticipant, recover, startFresh, reload],
+    () => ({ participant, loading, loadError, completed, saveStatus, role: role ?? DEFAULT_ROLE, roleChosen: role !== null, setRole, toggleItem, resetChecklist, createParticipant, recover, startFresh, reload }),
+    [participant, loading, loadError, completed, saveStatus, role, setRole, toggleItem, resetChecklist, createParticipant, recover, startFresh, reload],
   )
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 import { ChevronDown, CircleCheck, PartyPopper } from 'lucide-react'
-import type { Category } from '../../types'
+import type { Category, Role } from '../../types'
 import { cn } from '../../lib/utils'
 import { CategoryIcon } from './CategoryIcon'
 import { ShirtSchedule } from './ShirtSchedule'
 import { ShirtShopPromo } from './ShirtShopPromo'
+import { RoleSwitch } from './RoleSwitch'
 import { ChecklistItemRow } from './ChecklistItemRow'
 
 export type ItemFilter = 'todos' | 'pendientes' | 'listos'
@@ -21,9 +22,14 @@ interface Props {
   filter: ItemFilter
   onToggle: (id: string) => void
   index: number
+  role: Role
+  roleChosen: boolean
+  onRoleChange: (role: Role) => void
 }
 
-export function CategoryCard({ category, completed, filter, onToggle, index }: Props) {
+export function CategoryCard({ category, completed, filter, onToggle, index, role, roleChosen, onRoleChange }: Props) {
+  const title = category.titleByRole?.[role] ?? category.title
+  const schedule = category.schedules?.[role] ?? category.schedule
   const [open, setOpen] = useState(true)
   const done = category.items.filter((i) => completed.has(i.id)).length
   const total = category.items.length
@@ -61,7 +67,7 @@ export function CategoryCard({ category, completed, filter, onToggle, index }: P
           {isComplete ? <CircleCheck className="size-7" strokeWidth={2.5} /> : <CategoryIcon name={category.icon} className="size-6" />}
         </div>
         <div className="min-w-0 flex-1 pr-14">
-          <h3 className="font-wide text-[1.05rem] leading-tight sm:text-xl">{category.title}</h3>
+          <h3 className="font-wide text-[1.05rem] leading-tight sm:text-xl">{title}</h3>
           <div className="mt-1.5 flex items-center gap-2">
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/20">
               <div className="h-full rounded-full bg-orange transition-[width] duration-500" style={{ width: `${(done / total) * 100}%` }} />
@@ -80,6 +86,7 @@ export function CategoryCard({ category, completed, filter, onToggle, index }: P
 
       {open && (
         <div className="relative px-3 pb-4 sm:px-4 sm:pb-5">
+          {category.schedules && <RoleSwitch role={role} chosen={roleChosen} onChange={onRoleChange} />}
           {category.subtitle && (
             <p className="mx-1 mb-3 rounded-xl bg-white/10 px-3 py-2 text-xs font-semibold leading-relaxed text-white/90">
               {category.optional ? (
@@ -102,7 +109,7 @@ export function CategoryCard({ category, completed, filter, onToggle, index }: P
               <PartyPopper className="size-5 text-orange" /> ¡Todo listo en esta categoría!
             </div>
           )}
-          {category.schedule && filter === 'todos' && <ShirtSchedule schedule={category.schedule} completed={completed} />}
+          {schedule && filter === 'todos' && <ShirtSchedule schedule={schedule} completed={completed} />}
           {category.id === 'parabolica' && <ShirtShopPromo />}
         </div>
       )}

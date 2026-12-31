@@ -3,6 +3,7 @@ import { ArrowDownUp, ChevronDown } from 'lucide-react'
 import type { Participant } from '../../types'
 import { cn, formatDateTime } from '../../lib/utils'
 import { pendingLabels, STATUS_LABEL, statusOf } from '../../lib/csv'
+import { ROLE_LABEL } from '../../data/checklist'
 import { ProgressBar } from '../ui/ProgressBar'
 
 export type SortKey = 'name' | 'progress' | 'updated'
@@ -16,6 +17,15 @@ const statusCls = {
 function StatusBadge({ p }: { p: Participant }) {
   const s = statusOf(p)
   return <span className={cn('whitespace-nowrap rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider', statusCls[s])}>{STATUS_LABEL[s]}</span>
+}
+
+function RoleTag({ p }: { p: Participant }) {
+  if (!p.role) return null
+  return (
+    <span className={cn('ml-2 rounded-md px-1.5 py-0.5 align-middle text-[10px] font-extrabold uppercase tracking-wider', p.role === 'lider' ? 'bg-royal text-white' : 'bg-sky-100 text-royal')}>
+      {ROLE_LABEL[p.role]}
+    </span>
+  )
 }
 
 function PendingList({ p }: { p: Participant }) {
@@ -68,7 +78,10 @@ export function ParticipantsTable({ rows, sort, onSort }: Props) {
                 <Fragment key={p.participantId}>
                   <tr onClick={() => toggle(p.participantId)} className={cn('cursor-pointer border-t border-navy/5 transition hover:bg-sky-100/50', isOpen && 'bg-sky-100/50')}>
                     <td className="px-5 py-3">
-                      <p className="font-bold text-navy">{p.fullName}</p>
+                      <p className="font-bold text-navy">
+                        {p.fullName}
+                        <RoleTag p={p} />
+                      </p>
                       <p className="font-mono text-[11px] text-navy/45">{p.accessCode}</p>
                     </td>
                     <td className="px-3 py-3">
@@ -109,7 +122,10 @@ export function ParticipantsTable({ rows, sort, onSort }: Props) {
               <button onClick={() => toggle(p.participantId)} className="w-full text-left">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="truncate font-bold text-navy">{p.fullName}</p>
+                    <p className="truncate font-bold text-navy">
+                      {p.fullName}
+                      <RoleTag p={p} />
+                    </p>
                     <p className="font-mono text-[11px] text-navy/45">{p.accessCode} · {formatDateTime(p.updatedAt)}</p>
                   </div>
                   <StatusBadge p={p} />

@@ -1,5 +1,6 @@
 import { Check, PartyPopper } from 'lucide-react'
-import { CATEGORIES } from '../../data/checklist'
+import { categoriesFor } from '../../data/checklist'
+import type { Role } from '../../types'
 import { Modal } from '../ui/Modal'
 import { CategoryIcon } from './CategoryIcon'
 
@@ -8,10 +9,11 @@ interface Props {
   onClose: () => void
   completed: Set<string>
   onToggle: (id: string) => void
+  role: Role
 }
 
-export function PendingSheet({ open, onClose, completed, onToggle }: Props) {
-  const groups = CATEGORIES.map((c) => ({ ...c, pending: c.items.filter((i) => !completed.has(i.id)) })).filter((g) => g.pending.length)
+export function PendingSheet({ open, onClose, completed, onToggle, role }: Props) {
+  const groups = categoriesFor(role).map((c) => ({ ...c, pending: c.items.filter((i) => !completed.has(i.id)) })).filter((g) => g.pending.length)
   return (
     <Modal open={open} onClose={onClose} title="Lo que te falta">
       {groups.length === 0 ? (
@@ -24,7 +26,7 @@ export function PendingSheet({ open, onClose, completed, onToggle }: Props) {
           {groups.map((g) => (
             <div key={g.id}>
               <p className="mb-2 flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-royal">
-                <CategoryIcon name={g.icon} className="size-4 text-orange" /> {g.title}
+                <CategoryIcon name={g.icon} className="size-4 text-orange" /> {g.titleByRole?.[role] ?? g.title}
                 {g.optional && <span className="rounded bg-sky-100 px-1.5 text-[10px] text-sky">OPCIONAL</span>}
               </p>
               <ul className="space-y-1.5">

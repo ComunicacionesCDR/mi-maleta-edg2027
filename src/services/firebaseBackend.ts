@@ -24,7 +24,7 @@ import {
   type DocumentData,
 } from 'firebase/firestore'
 import { requireFirebase } from '../config/firebase'
-import type { Participant } from '../types'
+import type { Participant, Role } from '../types'
 import {
   computeProgress,
   generateAccessCode,
@@ -48,6 +48,7 @@ function toParticipant(data: DocumentData): Participant {
     normalizedName: data.normalizedName,
     accessCode: data.accessCode,
     ownerUid: data.ownerUid,
+    role: data.role === 'lider' || data.role === 'alumno' ? data.role : null,
     completedItems: Array.isArray(data.completedItems) ? data.completedItems : [],
     completedCount: data.completedCount ?? 0,
     totalItems: data.totalItems ?? 0,
@@ -100,6 +101,15 @@ async function findOwned(uid: string): Promise<Participant | null> {
 }
 
 export const firebaseParticipantApi: ParticipantApi = {
+  async saveRole(participantId: string, role: Role) {
+    const { db } = requireFirebase()
+    try {
+      await updateDoc(doc(db, PARTICIPANTS, participantId), { role, updatedAt: serverTimestamp() })
+    } catch (e) {
+      throw friendly(e)
+    }
+  },
+
   async getCurrent() {
     try {
       const user = await currentUser()
@@ -179,9 +189,9 @@ export const firebaseParticipantApi: ParticipantApi = {
     }
   },
 
-  async saveProgress(participantId, completed) {
+  async saveProgress(participantId, completed, role) {
     const { db } = requireFirebase()
-    const data = computeProgress(completed)
+    const data = computeProgress(completed, role)
     const write = updateDoc(doc(db, PARTICIPANTS, participantId), { ...data, updatedAt: serverTimestamp() })
     // Sin internet la escritura queda en cola local y se sincroniza al reconectar.
     if (!navigator.onLine) {

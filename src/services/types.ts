@@ -1,4 +1,4 @@
-import type { Participant } from '../types'
+import type { Participant, Role } from '../types'
 
 export interface ParticipantApi {
   /** Maleta vinculada a este dispositivo (o null si no hay). */
@@ -10,7 +10,9 @@ export interface ParticipantApi {
   /** Recupera una maleta con su código privado EDG-XXXX-XXXX. */
   recover(accessCode: string): Promise<Participant>
   /** Guarda los artículos marcados. */
-  saveProgress(participantId: string, completedItems: string[]): Promise<'synced' | 'queued'>
+  saveProgress(participantId: string, completedItems: string[], role: Role | null): Promise<'synced' | 'queued'>
+  /** Guarda si el participante es alumno o líder. */
+  saveRole(participantId: string, role: Role): Promise<void>
 }
 
 export interface AdminUser {

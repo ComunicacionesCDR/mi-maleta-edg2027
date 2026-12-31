@@ -1,9 +1,9 @@
 import type { Participant } from '../types'
-import { REQUIRED_ITEMS } from '../data/checklist'
+import { DEFAULT_ROLE, requiredFor, ROLE_LABEL } from '../data/checklist'
 
 export function pendingLabels(p: Participant) {
   const done = new Set(p.completedItems)
-  return REQUIRED_ITEMS.filter((i) => !done.has(i.id)).map((i) => i.label)
+  return requiredFor(p.role ?? DEFAULT_ROLE).filter((i) => !done.has(i.id)).map((i) => i.label)
 }
 
 export function statusOf(p: Participant): 'completo' | 'en-progreso' | 'sin-iniciar' {
@@ -22,10 +22,10 @@ const fmt = (d: Date | null) => (d ? d.toLocaleString('es-HN') : '')
 
 /** CSV con separador ";" y BOM UTF-8 para que Excel lo abra con tildes correctas. */
 export function exportParticipantsCsv(list: Participant[]) {
-  const header = ['Nombre', 'Código', 'Estado', 'Progreso (%)', 'Preparados', 'Pendientes', 'Artículos pendientes', 'Registrado', 'Última actualización']
+  const header = ['Nombre', 'Rol', 'Código', 'Estado', 'Progreso (%)', 'Preparados', 'Pendientes', 'Artículos pendientes', 'Registrado', 'Última actualización']
   const rows = list.map((p) => {
     const pending = pendingLabels(p)
-    return [p.fullName, p.accessCode, STATUS_LABEL[statusOf(p)], p.progress, p.completedCount, pending.length, pending.join(' | '), fmt(p.createdAt), fmt(p.updatedAt)]
+    return [p.fullName, p.role ? ROLE_LABEL[p.role] : 'Sin elegir', p.accessCode, STATUS_LABEL[statusOf(p)], p.progress, p.completedCount, pending.length, pending.join(' | '), fmt(p.createdAt), fmt(p.updatedAt)]
   })
   const csv = '\uFEFF' + ['sep=;', ...[header, ...rows].map((r) => r.map(esc).join(';'))].join('\r\n')
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })

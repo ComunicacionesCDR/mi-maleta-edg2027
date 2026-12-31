@@ -71,8 +71,9 @@ service cloud.firestore {
           signedIn()
           && resource.data.ownerUid == request.auth.uid
           && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['completedItems', 'completedCount', 'totalItems', 'progress', 'updatedAt'])
+               .hasOnly(['completedItems', 'completedCount', 'totalItems', 'progress', 'role', 'updatedAt'])
           && validProgress(request.resource.data)
+          && (!('role' in request.resource.data) || request.resource.data.role in ['alumno', 'lider'])
           && request.resource.data.updatedAt == request.time
         ) || (
           // Recuperar en otro dispositivo: hay que presentar el código correcto.

@@ -6,7 +6,7 @@
  * Los IDs son permanentes: si cambias un texto, NO cambies su id,
  * así no se pierde el progreso guardado de los participantes.
  */
-import type { Category } from '../types'
+import type { Category, Role } from '../types'
 
 export const CATEGORIES: Category[] = [
   {
@@ -30,29 +30,47 @@ export const CATEGORIES: Category[] = [
   {
     id: 'parabolica',
     title: 'Camisas Parabólica',
+    titleByRole: { alumno: 'Parabólica Alumnos', lider: 'Parabólica Líderes' },
+    posterByRole: { alumno: 'calendario-parabolica-alumnos.jpg', lider: 'calendario-parabolica-lideres.jpg' },
     icon: 'calendar',
     tone: 'sky',
     subtitle: 'Marca cada camisa cuando la guardes. Abajo ves qué camisa se usa cada día.',
     items: [
-      { id: 'par-codigo-mm', label: 'Camisa "Código MM"', note: 'Martes 5 y lunes 11', image: 'camisas/codigo-mm.jpg' },
-      { id: 'par-con-pasion', label: 'Camisa "Con Pasión"', note: 'Miércoles 6', image: 'camisas/con-pasion.jpg' },
-      { id: 'par-amarilla', label: 'Camisa con logo circular', note: 'Jueves 7', image: 'camisas/amarilla.jpg' },
+      { id: 'par-conquistadores', label: 'Camisa "Conquistadores"', note: 'Lunes 4', image: 'camisas/conquistadores.jpg', roles: ['lider'] },
+      { id: 'par-promocion-xxiv', label: 'Camisa "Promoción XXIV"', note: 'Martes 5', image: 'camisas/promocion-xxiv.jpg', roles: ['lider'] },
+      { id: 'par-go-morada', label: 'Camisa "Jesús les dijo GO"', note: 'Miércoles 6', image: 'camisas/jesus-go-morada.jpg' },
+      { id: 'par-go-verde', label: 'Camisa "Jesús les dijo GO · S.O.S."', note: 'Jueves 7', image: 'camisas/jesus-go-verde.jpg' },
       { id: 'par-edg-2027', label: 'Camisa EDG 2027', note: 'Viernes 8 y martes 12', image: 'camisas/edg-2027.jpg' },
-      { id: 'par-go-morada', label: 'Camisa "Jesús les dijo GO"', note: 'Sábado 9', image: 'camisas/jesus-go-morada.jpg' },
-      { id: 'par-go-verde', label: 'Camisa "Jesús les dijo GO · S.O.S."', note: 'Domingo 10', image: 'camisas/jesus-go-verde.jpg' },
+      { id: 'par-codigo-mm', label: 'Camisa "Código MM"', note: 'Sábado 9', image: 'camisas/codigo-mm.jpg' },
+      { id: 'par-con-pasion', label: 'Camisa "Con Pasión"', note: 'Domingo 10', image: 'camisas/con-pasion.jpg' },
+      { id: 'par-amarilla', label: 'Camisa con logo circular', note: 'Lunes 11', image: 'camisas/amarilla.jpg' },
     ],
-    schedule: [
-      { day: 'Lunes', date: 4, text: 'Llegada a campa' },
-      { day: 'Martes', date: 5, itemId: 'par-codigo-mm' },
-      { day: 'Miércoles', date: 6, itemId: 'par-con-pasion' },
-      { day: 'Jueves', date: 7, itemId: 'par-amarilla' },
-      { day: 'Viernes', date: 8, itemId: 'par-edg-2027' },
-      { day: 'Sábado', date: 9, itemId: 'par-go-morada' },
-      { day: 'Domingo', date: 10, itemId: 'par-go-verde' },
-      { day: 'Lunes', date: 11, itemId: 'par-codigo-mm' },
-      { day: 'Martes', date: 12, itemId: 'par-edg-2027', extraItemId: 'ropa-formal', extraText: 'Ropa formal · Graduación' },
-      { day: 'Miércoles', date: 13, text: 'Regreso a casa' },
-    ],
+    schedules: {
+      alumno: [
+        { day: 'Lunes', date: 4, text: 'Llegada a campa', subText: 'Camisa de Castillo' },
+        { day: 'Martes', date: 5, itemId: 'par-codigo-mm' },
+        { day: 'Miércoles', date: 6, itemId: 'par-go-morada' },
+        { day: 'Jueves', date: 7, itemId: 'par-go-verde' },
+        { day: 'Viernes', date: 8, itemId: 'par-edg-2027' },
+        { day: 'Sábado', date: 9, itemId: 'par-codigo-mm' },
+        { day: 'Domingo', date: 10, itemId: 'par-con-pasion' },
+        { day: 'Lunes', date: 11, itemId: 'par-amarilla' },
+        { day: 'Martes', date: 12, itemId: 'par-edg-2027', extraItemId: 'ropa-formal', extraText: 'Ropa formal · Graduación' },
+        { day: 'Miércoles', date: 13, text: 'Regreso a casa' },
+      ],
+      lider: [
+        { day: 'Lunes', date: 4, itemId: 'par-conquistadores' },
+        { day: 'Martes', date: 5, itemId: 'par-promocion-xxiv' },
+        { day: 'Miércoles', date: 6, itemId: 'par-go-morada' },
+        { day: 'Jueves', date: 7, itemId: 'par-go-verde' },
+        { day: 'Viernes', date: 8, itemId: 'par-edg-2027' },
+        { day: 'Sábado', date: 9, itemId: 'par-codigo-mm' },
+        { day: 'Domingo', date: 10, itemId: 'par-con-pasion' },
+        { day: 'Lunes', date: 11, itemId: 'par-amarilla' },
+        { day: 'Martes', date: 12, itemId: 'par-edg-2027', extraItemId: 'ropa-formal', extraText: 'Ropa formal · Graduación' },
+        { day: 'Miércoles', date: 13, text: 'Regreso a casa' },
+      ],
+    },
   },
   {
     id: 'higiene',
@@ -134,15 +152,31 @@ export const CATEGORIES: Category[] = [
   },
 ]
 
+export const DEFAULT_ROLE: Role = 'alumno'
+export const ROLE_LABEL: Record<Role, string> = { alumno: 'Alumno', lider: 'Líder' }
+
+const forRole = (role: Role) => (i: { roles?: Role[] }) => !i.roles || i.roles.includes(role)
+
+/** Categorías con solo los artículos que le tocan a ese rol. */
+export function categoriesFor(role: Role): Category[] {
+  return CATEGORIES.map((c) => ({ ...c, items: c.items.filter(forRole(role)) }))
+}
+
+/** Todos los artículos (de cualquier rol), con datos de su categoría. */
 export const ALL_ITEMS = CATEGORIES.flatMap((c) =>
   c.items.map((i) => ({ ...i, categoryId: c.id, categoryTitle: c.title, optional: !!c.optional })),
 )
-
-/** Artículos que cuentan para el 100 % (Logística es opcional). */
-export const REQUIRED_ITEMS = ALL_ITEMS.filter((i) => !i.optional)
-export const REQUIRED_IDS = new Set(REQUIRED_ITEMS.map((i) => i.id))
 export const VALID_IDS = new Set(ALL_ITEMS.map((i) => i.id))
-export const TOTAL_REQUIRED = REQUIRED_ITEMS.length
+
+/** Artículos de un rol (incluye los opcionales). */
+export function itemsFor(role: Role) {
+  return ALL_ITEMS.filter(forRole(role))
+}
+
+/** Artículos que cuentan para el 100 % de ese rol (Logística es opcional). */
+export function requiredFor(role: Role) {
+  return itemsFor(role).filter((i) => !i.optional)
+}
 
 export const EVENT = {
   name: 'Escuela de Guerreros 2027',

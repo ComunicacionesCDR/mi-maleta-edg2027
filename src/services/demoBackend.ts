@@ -72,7 +72,7 @@ function deviceId() {
   }
   return id
 }
-const revive = (s: Stored): Participant => ({ ...s, createdAt: new Date(s.createdAt), updatedAt: new Date(s.updatedAt) })
+const revive = (s: Stored): Participant => ({ ...s, role: s.role ?? null, createdAt: new Date(s.createdAt), updatedAt: new Date(s.updatedAt) })
 
 export const demoParticipantApi: ParticipantApi = {
   async getCurrent() {
@@ -94,6 +94,7 @@ export const demoParticipantApi: ParticipantApi = {
       normalizedName: normalizeName(fullName),
       accessCode: generateAccessCode(),
       ownerUid: deviceId(),
+      role: null,
       ...computeProgress([]),
       createdAt: now,
       updatedAt: now,
@@ -118,11 +119,18 @@ export const demoParticipantApi: ParticipantApi = {
     save(db)
     return revive(db.participants[pid])
   },
-  async saveProgress(pid, completed) {
+  async saveRole(pid, role) {
+    await wait(200)
+    const db = load()
+    if (!db.participants[pid]) throw new AppError('No se encontró tu maleta.')
+    db.participants[pid] = { ...db.participants[pid], role, ...computeProgress(db.participants[pid].completedItems, role) }
+    save(db)
+  },
+  async saveProgress(pid, completed, role) {
     await wait(300)
     const db = load()
     if (!db.participants[pid]) throw new AppError('No se encontró tu maleta.')
-    db.participants[pid] = { ...db.participants[pid], ...computeProgress(completed), updatedAt: new Date().toISOString() }
+    db.participants[pid] = { ...db.participants[pid], ...computeProgress(completed, role), updatedAt: new Date().toISOString() }
     save(db)
     return 'synced'
   },

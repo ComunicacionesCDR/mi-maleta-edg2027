@@ -40,6 +40,7 @@ export function ShirtSchedule({ schedule, completed }: { schedule: ScheduleDay[]
                   <div className="flex flex-col items-center gap-1.5 text-royal">
                     {d.date === 4 ? <MapPin className="size-6" /> : <Home className="size-6" />}
                     <span className="text-[11px] font-extrabold uppercase leading-tight">{d.text}</span>
+                    {d.subText && <span className="rounded-md bg-orange px-1.5 py-0.5 text-[10px] font-extrabold uppercase leading-tight text-white">{d.subText}</span>}
                   </div>
                 </div>
               )}

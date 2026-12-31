@@ -3,7 +3,7 @@ import { CircleCheck, Clock3, Download, Gauge, LogOut, Search, TriangleAlert, Us
 import { adminApi, type AdminUser } from '../../services'
 import type { Participant } from '../../types'
 import { useToast } from '../../context/ToastContext'
-import { REQUIRED_ITEMS, EVENT } from '../../data/checklist'
+import { DEFAULT_ROLE, EVENT, requiredFor } from '../../data/checklist'
 import { cn, normalizeName } from '../../lib/utils'
 import { exportParticipantsCsv, statusOf } from '../../lib/csv'
 import { Emblem } from '../../components/ui/Emblem'
@@ -40,8 +40,13 @@ export default function AdminDashboardPage({ admin }: { admin: AdminUser }) {
     const l = list ?? []
     const complete = l.filter((p) => p.progress >= 100).length
     const avg = l.length ? Math.round(l.reduce((s, p) => s + p.progress, 0) / l.length) : 0
-    const missing = REQUIRED_ITEMS.map((i) => ({ label: i.label, count: l.filter((p) => !p.completedItems.includes(i.id)).length }))
-      .filter((x) => x.count > 0)
+    const counts = new Map<string, number>()
+    for (const p of l) {
+      const done = new Set(p.completedItems)
+      for (const i of requiredFor(p.role ?? DEFAULT_ROLE)) if (!done.has(i.id)) counts.set(i.label, (counts.get(i.label) ?? 0) + 1)
+    }
+    const missing = [...counts.entries()]
+      .map(([label, count]) => ({ label, count }))
       .sort((a, b) => b.count - a.count)
       .slice(0, 5)
     return { total: l.length, complete, incomplete: l.length - complete, avg, missing }

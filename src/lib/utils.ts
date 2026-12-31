@@ -1,4 +1,5 @@
-import { REQUIRED_IDS, TOTAL_REQUIRED, VALID_IDS } from '../data/checklist'
+import { DEFAULT_ROLE, requiredFor, VALID_IDS } from '../data/checklist'
+import type { Role } from '../types'
 
 export function cn(...classes: Array<string | false | null | undefined>) {
   return classes.filter(Boolean).join(' ')
@@ -60,14 +61,16 @@ export function generateParticipantId() {
   return crypto.randomUUID ? crypto.randomUUID() : `p-${Date.now()}-${randomFrom(ALPHABET, 12)}`
 }
 
-export function computeProgress(completed: string[]) {
-  const valid = completed.filter((id) => VALID_IDS.has(id))
-  const requiredDone = valid.filter((id) => REQUIRED_IDS.has(id)).length
+export function computeProgress(completed: string[], role: Role | null = DEFAULT_ROLE) {
+  const valid = [...new Set(completed.filter((id) => VALID_IDS.has(id)))]
+  const required = new Set(requiredFor(role ?? DEFAULT_ROLE).map((i) => i.id))
+  const requiredDone = valid.filter((id) => required.has(id)).length
+  const total = required.size
   return {
-    completedItems: [...new Set(valid)],
+    completedItems: valid,
     completedCount: requiredDone,
-    totalItems: TOTAL_REQUIRED,
-    progress: TOTAL_REQUIRED ? Math.round((requiredDone / TOTAL_REQUIRED) * 100) : 0,
+    totalItems: total,
+    progress: total ? Math.round((requiredDone / total) * 100) : 0,
   }
 }
 

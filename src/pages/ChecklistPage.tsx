@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { CalendarDays, Cloud, CloudOff, Image, ListTodo, LoaderCircle, LogOut, MoreVertical, RefreshCw, RotateCcw, TriangleAlert } from 'lucide-react'
 import { useParticipant } from '../context/ParticipantContext'
 import { useToast } from '../context/ToastContext'
-import { ALL_ITEMS, CATEGORIES, EVENT, REQUIRED_ITEMS } from '../data/checklist'
+import { categoriesFor, EVENT, itemsFor, ROLE_LABEL } from '../data/checklist'
 import { cn, firstName } from '../lib/utils'
 import type { SaveStatus } from '../types'
 import { Emblem } from '../components/ui/Emblem'
@@ -22,7 +22,6 @@ import { CategoryIcon } from '../components/checklist/CategoryIcon'
 import { Countdown } from '../components/ui/Countdown'
 import { WarriorBackground } from '../components/ui/WarriorBackground'
 
-const OPTIONAL_ITEMS = ALL_ITEMS.filter((i) => i.optional)
 
 function SaveIndicator({ status }: { status: SaveStatus }) {
   const map = {
@@ -45,7 +44,7 @@ export default function ChecklistPage() {
   const navigate = useNavigate()
   const location = useLocation()
   const toast = useToast()
-  const { participant, loading, loadError, completed, saveStatus, toggleItem, resetChecklist, startFresh, reload } = useParticipant()
+  const { participant, loading, loadError, completed, saveStatus, role, roleChosen, setRole, toggleItem, resetChecklist, startFresh, reload } = useParticipant()
 
   const [filter, setFilter] = useState<ItemFilter>('todos')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -64,16 +63,23 @@ export default function ChecklistPage() {
     }
   }, [location.pathname, location.state, navigate])
 
+  const categories = useMemo(() => categoriesFor(role), [role])
+  const roleItems = useMemo(() => itemsFor(role), [role])
   const stats = useMemo(() => {
-    const done = REQUIRED_ITEMS.filter((i) => completed.has(i.id)).length
-    const total = REQUIRED_ITEMS.length
+    const required = roleItems.filter((i) => !i.optional)
+    const optional = roleItems.filter((i) => i.optional)
+    const done = required.filter((i) => completed.has(i.id)).length
+    const total = required.length
     return {
       done,
       pending: total - done,
       progress: Math.round((done / total) * 100),
-      optionalDone: OPTIONAL_ITEMS.filter((i) => completed.has(i.id)).length,
+      optionalDone: optional.filter((i) => completed.has(i.id)).length,
+      optionalTotal: optional.length,
+      all: roleItems.length,
+      allDone: roleItems.filter((i) => completed.has(i.id)).length,
     }
-  }, [completed])
+  }, [completed, roleItems])
 
   // Celebra solo cuando el participante llega al 100 % durante la sesión.
   const prevProgress = useRef<number | null>(null)
@@ -114,9 +120,9 @@ export default function ChecklistPage() {
   }
 
   const filters: { id: ItemFilter; label: string; count: number }[] = [
-    { id: 'todos', label: 'Todos', count: ALL_ITEMS.length },
-    { id: 'pendientes', label: 'Pendientes', count: ALL_ITEMS.length - completed.size },
-    { id: 'listos', label: 'Listos', count: completed.size },
+    { id: 'todos', label: 'Todos', count: stats.all },
+    { id: 'pendientes', label: 'Pendientes', count: stats.all - stats.allDone },
+    { id: 'listos', label: 'Listos', count: stats.allDone },
   ]
 
   return (
@@ -193,7 +199,7 @@ export default function ChecklistPage() {
               done={stats.done}
               pending={stats.pending}
               optionalDone={stats.optionalDone}
-              optionalTotal={OPTIONAL_ITEMS.length}
+              optionalTotal={stats.optionalTotal}
               onShowPending={() => setPendingOpen(true)}
             />
           </div>
@@ -201,7 +207,7 @@ export default function ChecklistPage() {
 
         {/* ---------- Accesos rápidos a categorías ---------- */}
         <nav className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]" aria-label="Categorías">
-          {CATEGORIES.map((c) => {
+          {categories.map((c) => {
             const done = c.items.filter((i) => completed.has(i.id)).length
             const full = done === c.items.length
             return (
@@ -214,7 +220,7 @@ export default function ChecklistPage() {
                 )}
               >
                 <CategoryIcon name={c.icon} className="size-4" />
-                {c.title}
+                {c.titleByRole?.[role] ?? c.title}
                 <span className={cn('rounded-full px-1.5', full ? 'bg-white/25' : 'bg-sky-100 text-royal')}>
                   {done}/{c.items.length}
                 </span>
@@ -244,11 +250,11 @@ export default function ChecklistPage() {
 
         {/* ---------- Categorías ---------- */}
         <div className="mt-2 grid gap-5 lg:grid-cols-2 lg:items-start">
-          {CATEGORIES.map((c, i) => (
-            <CategoryCard key={c.id} category={c} completed={completed} filter={filter} onToggle={toggleItem} index={i} />
+          {categories.map((c, i) => (
+            <CategoryCard key={c.id} category={c} completed={completed} filter={filter} onToggle={toggleItem} index={i} role={role} roleChosen={roleChosen} onRoleChange={setRole} />
           ))}
         </div>
-        {filter === 'listos' && completed.size === 0 && (
+        {filter === 'listos' && stats.allDone === 0 && (
           <EmptyState
             icon={<ListTodo className="size-7" />}
             title="Aún no has marcado nada"
@@ -262,7 +268,7 @@ export default function ChecklistPage() {
       </main>
 
       {/* ---------- Modales ---------- */}
-      <PendingSheet open={pendingOpen} onClose={() => setPendingOpen(false)} completed={completed} onToggle={toggleItem} />
+      <PendingSheet open={pendingOpen} onClose={() => setPendingOpen(false)} completed={completed} onToggle={toggleItem} role={role} />
       <CompletionCelebration open={celebrate} onClose={() => setCelebrate(false)} name={firstName(participant.fullName)} />
 
       <ConfirmDialog
@@ -302,9 +308,9 @@ export default function ChecklistPage() {
         </Button>
       </Modal>
 
-      <Modal open={!!poster} onClose={() => setPoster(null)} title={poster === 'parabolica' ? 'Calendario Parabólica' : 'Infografía oficial'} className="sm:max-w-lg">
+      <Modal open={!!poster} onClose={() => setPoster(null)} title={poster === 'parabolica' ? `Calendario Parabólica ${role === 'lider' ? 'Líderes' : 'Alumnos'}` : 'Infografía oficial'} className="sm:max-w-lg">
         {poster === 'parabolica' ? (
-          <img src={`${import.meta.env.BASE_URL}calendario-parabolica.jpg`} alt="Calendario de camisas Parabólica, Escuela de Guerreros 2027, del 4 al 13 de enero" className="w-full rounded-2xl" />
+          <img src={`${import.meta.env.BASE_URL}${categories.find((c) => c.posterByRole)?.posterByRole?.[role] ?? ''}`} alt={`Calendario de camisas Parabólica para ${ROLE_LABEL[role]}, Escuela de Guerreros 2027`} className="w-full rounded-2xl" />
         ) : (
           <img src={`${import.meta.env.BASE_URL}infografia-mi-maleta.jpg`} alt="Infografía: Cosas que debo llevar en mi maleta para Escuela de Guerreros 2027" className="w-full rounded-2xl" />
         )}
